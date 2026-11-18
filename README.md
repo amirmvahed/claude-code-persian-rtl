@@ -33,6 +33,7 @@ The plugin adds an invisible right-to-left mark (RLM) to affected lines, helping
 ## Limitations
 
 - The input box is not affected; your message is displayed correctly after you send it.
+- Question boxes and the end-of-turn summary card are not fixed: the app shows direction marks there as `�`.
 - The plugin has no effect in the terminal because Claude Code strips direction marks there.
 - Works with Claude Code only, not claude.ai.
 
