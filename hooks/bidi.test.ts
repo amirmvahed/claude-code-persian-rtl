@@ -1,6 +1,6 @@
 import { expect, test } from 'claude-code/testing'
 
-import { fixBidi, isRtl, RLM } from './bidi'
+import { fixBidi, isRtl, LRM, RLM } from './bidi'
 
 test('leaves a line alone when its first letter already gives its direction', async () => {
   const lines = [
@@ -20,20 +20,30 @@ test('marks a line with Persian that opens with an English word', async () => {
   )
 })
 
-test('a line that opens in Persian stays right to left, even when mostly English', async () => {
+test('a mostly English line that opens in Persian gets an LRM', async () => {
   const line = 'فایل‌ها, run the tests and then check the output carefully.'
-  expect(fixBidi(line)).toBe(line)
+  expect(fixBidi(line)).toBe(`${LRM}${line}`)
+  expect(fixBidi(fixBidi(line))).toBe(`${LRM}${line}`)
+})
+
+test('a mostly English bullet holding Persian names stays left to right', async () => {
+  const lines = [
+    '- **Outcome:** Specs for #537 سوابق (which also covers #473, voiding from its row menu) and #538 روش محاسبه بیمه. Each is built to the full design now.',
+    '- **Live part:** Whatever today’s OpenAPI supports gets connected for real: the حواله and بارنامه tabs, their filters, voiding, and the PDFs.',
+  ]
+  for (const line of lines) expect(fixBidi(line)).toBe(line)
 })
 
 test('a message opening with a lowercase English word is marked', async () => {
   expect(fixBidi('claude اینو درست کن')).toBe(`${RLM}claude اینو درست کن`)
 })
 
-test('one Persian word turns an English-led line right to left', async () => {
-  expect(fixBidi('Open the فایل now and run it')).toBe(`${RLM}Open the فایل now and run it`)
+test('a few Persian words leave a mostly English line left to right', async () => {
+  expect(fixBidi('Open the فایل now and run it')).toBe('Open the فایل now and run it')
   expect(fixBidi('Please open فایل تنظیمات پروژه and check it')).toBe(
-    `${RLM}Please open فایل تنظیمات پروژه and check it`,
+    'Please open فایل تنظیمات پروژه and check it',
   )
+  expect(fixBidi('Open فایل تنظیمات پروژه من')).toBe(`${RLM}Open فایل تنظیمات پروژه من`)
 })
 
 test('keeps markdown syntax before the mark', async () => {

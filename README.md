@@ -28,7 +28,7 @@ claude plugin update persian-rtl@persian-rtl
 
 The desktop app determines paragraph direction based on the first character, following Unicode bidirectional text behavior. When a line contains Persian but starts with an English word, a filename, or code, it may be displayed in the wrong direction, making the text difficult to read.
 
-The plugin adds an invisible right-to-left mark (RLM) to affected lines, helping Persian text flow from right to left while keeping embedded English text left to right. Lines without Persian text and code blocks are left untouched.
+The plugin gives each line the direction most of its words run in. A mostly Persian line that starts in English gets an invisible right-to-left mark (RLM); a mostly English line that starts in Persian gets a left-to-right mark (LRM). A mostly English line holding a Persian name or two stays left to right. Lines without Persian text and code blocks are left untouched.
 
 ## Limitations
 
