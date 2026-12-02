@@ -55,16 +55,36 @@ function majority(text: string): number {
   return Math.sign(rtl - ltr)
 }
 
+// A Persian line writes a chain right to left: "sso ← landing ← driver" means
+// sso first. Between English words the arrows join one left to right run, so
+// sso lands on the left and every arrow points back. An RLM on each side of a
+// left arrow splits the run: each word stands alone and the chain reads right
+// to left. Inline code is left alone; an arrow already marked is not again.
+const LEFT_ARROW = new RegExp(`${RLM}?([←⇐⟵])${RLM}?`, 'g')
+
+function splitArrows(text: string): string {
+  if (!/[←⇐⟵]/.test(text)) return text
+  let out = ''
+  let last = 0
+  for (const code of text.matchAll(CODE_SPAN)) {
+    out += text.slice(last, code.index).replace(LEFT_ARROW, `${RLM}$1${RLM}`) + code[0]
+    last = code.index + code[0].length
+  }
+  return out + text.slice(last).replace(LEFT_ARROW, `${RLM}$1${RLM}`)
+}
+
 export function mark(text: string): string {
   const [, prefix, body, trailing] = PREFIX.exec(text) ?? ['', '', text, '']
   if (!isRtl(body)) return text
   const opens = opensRtl(body)
   const most = majority(body)
   const dir = opens === false && most > 0 ? RLM : opens === true && most < 0 ? LRM : ''
-  if (dir === '') return text
+  const rtl = dir === RLM || (dir === '' && opens === true)
+  const fixed = rtl ? splitArrows(body) : body
+  if (dir === '') return `${prefix}${fixed}${trailing}`
   // After an opening `**`, not before it: a `**` right before a mark and
   // punctuation would no longer open bold.
-  const [, open, inner, close] = EMPHASIS.exec(body) ?? ['', '', body, '']
+  const [, open, inner, close] = EMPHASIS.exec(fixed) ?? ['', '', fixed, '']
   return `${prefix}${open}${dir}${inner}${close}${trailing}`
 }
 

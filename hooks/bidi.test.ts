@@ -127,6 +127,22 @@ test('a Persian line opening with an emoji is marked before the emoji', async ()
   expect(fixBidi(persianFirst)).toBe(persianFirst)
 })
 
+test('a left-arrow chain of English words in a Persian line reads right to left', async () => {
+  const line =
+    '- **ترتیب:** sso ← landing (Next) ← driver ← panel. هر اپ worktree خودش، `a ← b` را دارد.'
+  const want = `- **ترتیب:** sso ${RLM}←${RLM} landing (Next) ${RLM}←${RLM} driver ${RLM}←${RLM} panel. هر اپ worktree خودش، \`a ← b\` را دارد.`
+  expect(fixBidi(line)).toBe(want)
+  expect(fixBidi(want)).toBe(want)
+})
+
+test('arrows in an English line, and right arrows anywhere, are left alone', async () => {
+  for (const line of [
+    'Order: sso ← landing ← driver, with the فایل note.',
+    'ترتیب اجرا این است: sso → landing → driver در همین هفته.',
+  ])
+    expect(fixBidi(line)).toBe(line)
+})
+
 test('dashes, curly quotes, arrows and emoji are not Persian letters', async () => {
   for (const line of ['Run the tests — then check it’s “fine” → ✓', '❓ What next?', '日本語 text']) {
     expect(isRtl(line)).toBe(false)
